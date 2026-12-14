@@ -133,7 +133,31 @@ function mysqlTable(name: string, columns: Record<string, unknown>, extra?: (col
 	const built = Object.fromEntries(
 		Object.entries(columns).map(([property, column]) => [property, column instanceof MysqlTextColumn ? column.materialize(column.keyed || indexed.has(property)) : column]),
 	);
-	return mysql.mysqlTable(name, built as never, extra as never);
+	return mysql.mysqlTable(name, built as never, withPrimaryKey(built, extra) as never);
+}
+
+type IndexConfig = { name: string; unique?: boolean; columns: Array<{ notNull?: boolean }> };
+
+/**
+ * Managed MySQL (DigitalOcean, Azure, some Aurora setups) sets `sql_require_primary_key`, which refuses
+ * a table without a primary key. A table keyed only by a unique index over NOT NULL columns gets that
+ * index as its primary key instead; the key and the lookups it serves are the same.
+ */
+function withPrimaryKey(built: Record<string, unknown>, extra?: (columns: Record<string, unknown>) => unknown[]) {
+	if (!extra) return extra;
+	const hasPrimaryKey = Object.values(built).some((column) => (column as { config?: { primaryKey?: boolean } })?.config?.primaryKey);
+	if (hasPrimaryKey) return extra;
+	return (columns: Record<string, unknown>) => {
+		const entries = extra(columns);
+		const index = entries.findIndex((entry) => {
+			const config = (entry as { config?: IndexConfig })?.config;
+			return !!config?.unique && config.columns.every((column) => column?.notNull);
+		});
+		if (index < 0) return entries;
+		const { name, columns: keyColumns } = (entries[index] as { config: IndexConfig }).config;
+		const key = mysql.primaryKey({ name, columns: keyColumns as never });
+		return [...entries.slice(0, index), key, ...entries.slice(index + 1)];
+	};
 }
 
 function columnBytes(column: unknown): number {

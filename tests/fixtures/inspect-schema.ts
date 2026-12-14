@@ -40,6 +40,7 @@ for (const value of Object.values(schema.schema)) {
 	for (const column of config.columns) if (column.primary || column.isUnique) indexed.add(column.name);
 	for (const index of config.indexes) track(index.config.name, index.config.columns);
 	for (const unique of config.uniqueConstraints ?? []) track(unique.name ?? "unique", unique.columns);
+	for (const key of (config as { primaryKeys?: Array<{ name?: string; columns: Named[] }> }).primaryKeys ?? []) track(key.name ?? "primary", key.columns);
 	for (const fk of config.foreignKeys) for (const column of fk.reference().columns) if (column.name) indexed.add(column.name);
 	out[config.name] = { columns, indexed: [...indexed], indexBytes };
 }

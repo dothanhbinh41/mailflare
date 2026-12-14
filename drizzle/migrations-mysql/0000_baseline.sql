@@ -282,7 +282,7 @@ CREATE TABLE `drive_upload_parts` (
 	`item_id` varchar(191) NOT NULL,
 	`part_number` bigint NOT NULL,
 	`etag` longtext NOT NULL,
-	CONSTRAINT `drive_upload_parts_idx` UNIQUE(`item_id`,`part_number`)
+	CONSTRAINT `drive_upload_parts_idx` PRIMARY KEY(`item_id`,`part_number`)
 );
 --> statement-breakpoint
 CREATE TABLE `email_templates` (
@@ -445,7 +445,7 @@ CREATE TABLE `mailboxes` (
 CREATE TABLE `mcp_key_mailboxes` (
 	`key_id` varchar(191) NOT NULL,
 	`mailbox_id` varchar(191) NOT NULL,
-	CONSTRAINT `mcp_key_mailbox_idx` UNIQUE(`key_id`,`mailbox_id`)
+	CONSTRAINT `mcp_key_mailbox_idx` PRIMARY KEY(`key_id`,`mailbox_id`)
 );
 --> statement-breakpoint
 CREATE TABLE `message_attachments` (
@@ -649,7 +649,7 @@ CREATE TABLE `spam_reputation` (
 	`ham_count` bigint NOT NULL DEFAULT 0,
 	`first_seen_at` bigint NOT NULL,
 	`last_seen_at` bigint NOT NULL,
-	CONSTRAINT `spam_reputation_mailbox_type_key_idx` UNIQUE(`mailbox_id`,`type`,`key`)
+	CONSTRAINT `spam_reputation_mailbox_type_key_idx` PRIMARY KEY(`mailbox_id`,`type`,`key`)
 );
 --> statement-breakpoint
 CREATE TABLE `spam_token_stats` (
@@ -658,7 +658,7 @@ CREATE TABLE `spam_token_stats` (
 	`spam_count` bigint NOT NULL DEFAULT 0,
 	`ham_count` bigint NOT NULL DEFAULT 0,
 	`updated_at` bigint NOT NULL,
-	CONSTRAINT `spam_token_stats_mailbox_token_idx` UNIQUE(`mailbox_id`,`token`)
+	CONSTRAINT `spam_token_stats_mailbox_token_idx` PRIMARY KEY(`mailbox_id`,`token`)
 );
 --> statement-breakpoint
 CREATE TABLE `user_compose_preferences` (

@@ -186,6 +186,19 @@ for (const [dialect, directory, folder] of [["postgres", "drizzle/migrations-pg"
 	});
 }
 
+// Managed MySQL (DigitalOcean, Azure) sets sql_require_primary_key and refuses a table without one.
+test("every MySQL table is created with a primary key", () => {
+	const directories = [join(root, "drizzle/migrations-mysql"), ...[...pluginDirectories(root).values()].map((directory) => join(directory, "migrations", "mysql"))];
+	for (const directory of directories.filter((candidate) => existsSync(candidate))) {
+		for (const file of readdirSync(directory).filter((name) => name.endsWith(".sql"))) {
+			const sql = readFileSync(join(directory, file), "utf8");
+			for (const match of sql.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?[`"]?(\w+)[`"]?\s*\(([\s\S]*?)\n\);/gi)) {
+				assert.match(match[2], /PRIMARY KEY/i, `${file}: ${match[1]} has no primary key`);
+			}
+		}
+	}
+});
+
 test("PostgreSQL and MySQL ship the triggers SQLite has", () => {
 	for (const directory of ["drizzle/migrations-pg", "drizzle/migrations-mysql"]) {
 		const sql = readFileSync(join(root, directory, "0001_triggers_and_seeds.sql"), "utf8");

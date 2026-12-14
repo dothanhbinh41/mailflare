@@ -4539,16 +4539,7 @@
           "autoincrement": false
         }
       },
-      "indexes": {
-        "drive_upload_parts_idx": {
-          "name": "drive_upload_parts_idx",
-          "columns": [
-            "item_id",
-            "part_number"
-          ],
-          "isUnique": true
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "drive_upload_parts_item_id_drive_items_id_fk": {
           "name": "drive_upload_parts_item_id_drive_items_id_fk",
@@ -4564,7 +4555,15 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "drive_upload_parts_idx": {
+          "name": "drive_upload_parts_idx",
+          "columns": [
+            "item_id",
+            "part_number"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
@@ -6492,14 +6491,6 @@
         }
       },
       "indexes": {
-        "mcp_key_mailbox_idx": {
-          "name": "mcp_key_mailbox_idx",
-          "columns": [
-            "key_id",
-            "mailbox_id"
-          ],
-          "isUnique": true
-        },
         "mcp_key_mailboxes_mailbox_idx": {
           "name": "mcp_key_mailboxes_mailbox_idx",
           "columns": [
@@ -6536,7 +6527,15 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "mcp_key_mailbox_idx": {
+          "name": "mcp_key_mailbox_idx",
+          "columns": [
+            "key_id",
+            "mailbox_id"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
@@ -8814,15 +8813,6 @@
         }
       },
       "indexes": {
-        "spam_reputation_mailbox_type_key_idx": {
-          "name": "spam_reputation_mailbox_type_key_idx",
-          "columns": [
-            "mailbox_id",
-            "type",
-            "key"
-          ],
-          "isUnique": true
-        },
         "spam_reputation_mailbox_idx": {
           "name": "spam_reputation_mailbox_idx",
           "columns": [
@@ -8846,7 +8836,16 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "spam_reputation_mailbox_type_key_idx": {
+          "name": "spam_reputation_mailbox_type_key_idx",
+          "columns": [
+            "mailbox_id",
+            "type",
+            "key"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraint": {}
     },
@@ -8892,14 +8891,6 @@
         }
       },
       "indexes": {
-        "spam_token_stats_mailbox_token_idx": {
-          "name": "spam_token_stats_mailbox_token_idx",
-          "columns": [
-            "mailbox_id",
-            "token"
-          ],
-          "isUnique": true
-        },
         "spam_token_stats_mailbox_idx": {
           "name": "spam_token_stats_mailbox_idx",
           "columns": [
@@ -8923,7 +8914,15 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {},
+      "compositePrimaryKeys": {
+        "spam_token_stats_mailbox_token_idx": {
+          "name": "spam_token_stats_mailbox_token_idx",
+          "columns": [
+            "mailbox_id",
+            "token"
+          ]
+        }
+      },
       "uniqueConstraints": {},
       "checkConstraint": {}
     },

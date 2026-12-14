@@ -180,6 +180,7 @@ In code, `getDb(env)` and `env.DB` work on every database: `env.DB` is an adapte
 | Workers uses the wrong database type | Variable set too late | Set `DATABASE_URL` as a variable or secret |
 | "Too many connections" on Workers | One connection per query | Use a pooler or HTTP driver |
 | Search is slow | No search index | Enable `pg_trgm`, or use SQLite/D1 |
+| `0000_baseline.sql failed: Unable to create or change a table without a primary key` | Managed MySQL (DigitalOcean, Azure) sets `sql_require_primary_key`, and builds before this fix had four tables without one | Update Mailflare, then drop and recreate the database: MySQL cannot roll back table creation, so the failed start left tables behind and setup only runs on an empty database |
 
 ## Related
 
