@@ -5,14 +5,12 @@ module.exports = {
             cwd: "/var/www/mailflare",
             script: "dist/server.mjs",
 
-            node_args: "--env-file=.env",
+            node_args: "--env-file=/var/www/mailflare/.env",
 
             instances: 1,
             exec_mode: "fork",
-
             autorestart: true,
             watch: false,
-            max_memory_restart: "3G",
 
             env: {
                 NODE_ENV: "production",
