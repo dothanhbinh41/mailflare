@@ -1,5 +1,6 @@
 import { isExternalDatabase } from "@/db/external";
 import type { DatabaseDialect } from "@/db/dialect";
+import { isAlreadyExistsError } from "@/lib/database-errors";
 import sqliteBundle from "./bundle.json";
 import { applyPluginMigrations, getPendingPluginMigrations } from "@/lib/plugins/migrations";
 import mysqlBundle from "./bundle-mysql.json";
@@ -76,8 +77,15 @@ export async function applyPendingMigrations(db: D1Database): Promise<MigrationR
 		try {
 			if (dialect === "mysql") {
 				// MySQL commits DDL implicitly, so a transaction cannot make a migration atomic. Record it last,
-				// so a failed migration is retried rather than skipped.
-				for (const statement of migration.statements) await db.prepare(statement).run();
+				// so a failed migration is retried rather than skipped; on the retry, statements that already
+				// took effect (a column, table, index or trigger that now exists) are passed over.
+				for (const statement of migration.statements) {
+					try {
+						await db.prepare(statement).run();
+					} catch (error) {
+						if (!isAlreadyExistsError(error)) throw error;
+					}
+				}
 				await db.prepare(`INSERT INTO ${table} (name) VALUES (?)`).bind(name).run();
 			} else {
 				await db.batch([

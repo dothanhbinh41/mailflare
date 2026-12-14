@@ -6,4 +6,4 @@ ALTER TABLE `app_settings` ADD `shared_files_link_days` integer NOT NULL DEFAULT
 --> statement-breakpoint
 ALTER TABLE `app_settings` ADD `shared_files_notice_locale` text;
 --> statement-breakpoint
-ALTER TABLE `app_settings` ADD `shared_files_card_style` text NOT NULL DEFAULT 'card';
+ALTER TABLE `app_settings` ADD `shared_files_card_style` longtext NOT NULL DEFAULT ('card');

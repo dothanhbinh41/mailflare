@@ -199,6 +199,19 @@ test("every MySQL table is created with a primary key", () => {
 	}
 });
 
+// MySQL refuses a literal default on TEXT columns; an expression default `('x')` is allowed (8.0.13+, MariaDB).
+test("no MySQL TEXT column has a literal default", () => {
+	const directories = [join(root, "drizzle/migrations-mysql"), ...[...pluginDirectories(root).values()].map((directory) => join(directory, "migrations", "mysql"))];
+	for (const directory of directories.filter((candidate) => existsSync(candidate))) {
+		for (const file of readdirSync(directory).filter((name) => name.endsWith(".sql"))) {
+			const sql = readFileSync(join(directory, file), "utf8");
+			for (const match of sql.matchAll(/`(\w+)`\s+(?:tiny|medium|long)?text\b[^,;\n]*\bDEFAULT\s+(?!\()/gi)) {
+				assert.fail(`${file}: ${match[1]} needs an expression default such as DEFAULT ('value')`);
+			}
+		}
+	}
+});
+
 test("PostgreSQL and MySQL ship the triggers SQLite has", () => {
 	for (const directory of ["drizzle/migrations-pg", "drizzle/migrations-mysql"]) {
 		const sql = readFileSync(join(root, directory, "0001_triggers_and_seeds.sql"), "utf8");
