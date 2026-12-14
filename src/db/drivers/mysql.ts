@@ -6,7 +6,22 @@ const params = (values: unknown[]) => values.map(normalizeParam);
 
 /** TiDB Cloud and most hosted MySQL require TLS; mysql2 only turns it on when asked. */
 function sslFor(url: string) {
+	const mode = sslModeOf(url);
+	// `ssl-mode` as the MySQL client reads it (DigitalOcean, Azure URLs): REQUIRED encrypts without checking
+	// the server's certificate, VERIFY_CA and VERIFY_IDENTITY check it, DISABLED and PREFERRED add nothing here.
+	if (mode === "REQUIRED") return { minVersion: "TLSv1.2", rejectUnauthorized: false };
+	if (mode === "VERIFY_CA" || mode === "VERIFY_IDENTITY") return { minVersion: "TLSv1.2", rejectUnauthorized: true };
 	return /tidbcloud\.com|[?&]ssl(mode)?=(true|required|require|verify)/i.test(url) ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : undefined;
+}
+
+function sslModeOf(url: string): string | undefined {
+	return /[?&]ssl[-_]mode=([^&#]*)/i.exec(url)?.[1]?.toUpperCase();
+}
+
+/** mysql2 reads every query parameter as a connection option and warns on `ssl-mode`, which it does not know. */
+export function connectionUri(url: string): string {
+	const uri = url.replace(/^mysql2:/i, "mysql:").replace(/^mariadb:/i, "mysql:");
+	return uri.replace(/([?&])ssl[-_]mode=[^&#]*(&?)/gi, (_, lead: string, tail: string) => (tail ? lead : "")).replace(/[?&]$/, "");
 }
 
 type Queryable = {
@@ -32,7 +47,7 @@ export function openMysql2({ url, shared }: OpenOptions): SqlExecutor {
 		const mysql = await loadDriver<typeof import("mysql2/promise")>("mysql2");
 		const lib = (mysql as unknown as { default?: typeof mysql }).default ?? mysql;
 		const options = {
-			uri: url.replace(/^mysql2:/i, "mysql:").replace(/^mariadb:/i, "mysql:"),
+			uri: connectionUri(url),
 			ssl: sslFor(url),
 			decimalNumbers: true,
 			supportBigNumbers: true,

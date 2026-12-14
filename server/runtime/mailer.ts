@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
-import { getEmailAddress } from "@/lib/email/address";
+import { getEmailAddress, parseEmailAddressParts, splitEmailAddressList } from "@/lib/email/address";
 
 type Builder = {
 	from: string | { name?: string; email: string };
@@ -87,22 +87,22 @@ export class Mailer {
 				method: "POST",
 				headers: { Authorization: `Bearer ${this.config.token}`, "Content-Type": "application/json" },
 				body: JSON.stringify({
-					from: addressString(message.from),
-					to: message.to,
-					cc: message.cc,
-					bcc: message.bcc,
-					reply_to: message.replyTo ? addressString(message.replyTo) : undefined,
+					from: cloudflareAddress(message.from),
+					to: cloudflareRecipients(message.to),
+					cc: cloudflareRecipients(message.cc),
+					bcc: cloudflareRecipients(message.bcc),
+					reply_to: message.replyTo ? cloudflareAddress(message.replyTo) : undefined,
 					subject: message.subject,
-					text: message.text,
-					html: message.html,
-					headers: Object.keys(headers).length ? headers : undefined,
-					attachments: (message.attachments ?? []).map((attachment) => ({
+					text: message.text || undefined,
+					html: message.html || undefined,
+					headers: cloudflareHeaders(headers),
+					attachments: message.attachments?.length ? message.attachments.map((attachment) => ({
 						filename: attachment.filename,
 						type: attachment.type,
 						content: base64(toBuffer(attachment.content)),
 						disposition: attachment.disposition === "inline" ? "inline" : "attachment",
-						...(attachment.contentId ? { content_id: attachment.contentId } : {}),
-					})),
+						...(attachment.contentId && attachment.disposition === "inline" ? { content_id: attachment.contentId } : {}),
+					})) : undefined,
 				}),
 			});
 			if (!response.ok) {
@@ -123,6 +123,38 @@ export class Mailer {
 		await this.transporter.sendMail({ envelope: { from: envelopeFrom, to }, raw });
 		return true;
 	}
+}
+
+type CloudflareAddress = string | { address: string; name?: string };
+
+/**
+ * Cloudflare's string form takes printable ASCII only, so a display name (often accented) goes in the
+ * object form, and a header-style `"Name" <a@b>` string is split into its parts.
+ */
+export function cloudflareAddress(value: string | { name?: string; email: string }): CloudflareAddress {
+	const { name, address } = typeof value === "string" ? parseEmailAddressParts(value) : { name: value.name?.trim() || null, address: value.email.trim() };
+	return name ? { address, name } : address;
+}
+
+/** One entry per recipient; a header string may hold several. Nothing when there are none, since an empty list is not accepted. */
+export function cloudflareRecipients(value: string | string[] | undefined): CloudflareAddress[] | undefined {
+	const list = (Array.isArray(value) ? value : value ? [value] : []).flatMap((entry) => splitEmailAddressList(entry));
+	return list.length ? list.map((entry) => cloudflareAddress(entry)) : undefined;
+}
+
+// Cloudflare sets these itself or takes them as fields; naming one in `headers` rejects the whole send.
+const CLOUDFLARE_RESERVED_HEADERS = new Set([
+	"date", "message-id", "mime-version", "content-type", "content-transfer-encoding", "dkim-signature", "return-path", "received", "feedback-id",
+	"tls-required", "tls-report-domain", "tls-report-submitter", "cfbl-address", "cfbl-feedback-id",
+	"from", "to", "cc", "bcc", "subject", "reply-to", "sender",
+]);
+
+export function cloudflareHeaders(headers: Record<string, string>): Record<string, string> | undefined {
+	const kept = Object.entries(headers).filter(([key, value]) => {
+		const name = key.toLowerCase();
+		return value?.trim() && !CLOUDFLARE_RESERVED_HEADERS.has(name) && !name.startsWith("arc-");
+	});
+	return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
 function base64(buffer: Buffer): string {
