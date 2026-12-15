@@ -17,7 +17,6 @@ const pageKeyPrefixes: Record<string, string[]> = {
 	"/activity": ["activity."],
 	"/backups": ["backups."],
 	"/branding": ["branding."],
-	"/licenses": ["licenses."],
 };
 
 const allKeys = Object.keys(en) as TranslationKey[];
