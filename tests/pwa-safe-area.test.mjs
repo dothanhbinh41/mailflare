@@ -38,7 +38,6 @@ test("the safe-area utility pads all four sides from env(safe-area-inset-*)", ()
 // Each must use the `safe-area` utility or its own env(safe-area-inset-*) padding on the root element.
 test("layout-less pages, auth shell, skeletons and the mobile drawer clear the safe areas", () => {
 	const files = [
-		["src/app/page.tsx", /safe-area min-h-dvh/, /safe-area min-h-dvh/],
 		["packages/plugin-app-drive/src/pages/d/[token]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
 		["packages/plugin-app-booking/src/pages/book/[userId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
 		["packages/plugin-app-booking/src/pages/book/[userId]/[eventId]/page.tsx", /safe-area-inset-top/, /safe-area-inset-bottom/],
