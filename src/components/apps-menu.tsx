@@ -12,6 +12,9 @@ import type { TranslationKey } from "@/lib/i18n/types";
 import { useVisibleApps } from "@/plugins/use-visible-apps";
 import type { AppsMenuProps } from "./mailbox-selector-types";
 
+/** Support opens a Zalo chat with the operator of this installation. */
+const SUPPORT_URL = "https://zalo.me/0989097041";
+
 const FIRST_APPS: MenuApp[] = [
 	{ id: "app-email", href: "/inbox", labelKey: "apps.email", icon: "/app-icons/app-email.png", menu: true, order: 10 },
 	{ id: "app-calendar", href: "/calendar", labelKey: "account.calendar", icon: "/app-icons/app-calendar.png", menu: true, order: 20 },
@@ -51,7 +54,7 @@ export function AppsMenu({ user }: AppsMenuProps) {
 					</div>
 					<hr className="my-2 border-line" />
 					<a
-						href="https://github.com/coworkinc/mailflare/discussions"
+						href={SUPPORT_URL}
 						target="_blank"
 						rel="noopener noreferrer"
 						onClick={() => setOpen(false)}
